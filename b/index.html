@@ -100,7 +100,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .sheet.on{opacity:1;visibility:visible;transform:none}
 .sheet::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 35% at 20% 8%,rgba(200,154,99,.12),transparent 70%)}
 .sh{position:relative;max-width:560px;margin:0 auto}
-.close{display:flex;align-items:center;min-height:44px;margin-bottom:26px}
+.close{display:flex;align-items:center;min-height:44px}
+/* barra in alto e capitolo successivo: restano sempre visibili mentre si scorre */
+.topbar{position:sticky;top:calc(-1 * (env(safe-area-inset-top) + 18px));z-index:5;display:flex;flex-wrap:wrap;gap:0 22px;align-items:center;margin:calc(-1 * (env(safe-area-inset-top) + 18px)) -28px 22px;padding:calc(env(safe-area-inset-top) + 18px) 28px 10px;background:linear-gradient(#050505 78%,rgba(5,5,5,0))}
 .sh h2{font-size:clamp(30px,9vw,50px);margin:10px 0 22px}
 .sh .lead{font-family:"Montserrat Alternates",sans-serif;font-weight:300;font-size:19px;line-height:1.5;color:var(--ink);margin:0 0 22px}
 .sh p{color:#cdc7bf;margin:0 0 1em;max-width:42ch}
@@ -130,7 +132,7 @@ textarea::placeholder{color:var(--dim)}
 .trk time{white-space:nowrap;color:var(--warm)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chips button{border:1px solid rgba(243,239,233,.25);border-radius:22px;padding:0 16px;min-height:40px;font-size:14px;color:#d8d2ca}
-.go{display:inline-flex;align-items:center;min-height:48px;margin-top:30px}
+.go{position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom) + 40px));z-index:5;display:inline-flex;align-items:center;min-height:46px;margin-top:30px;padding:0 20px;border:1px solid var(--line);border-radius:24px;background:rgba(5,5,5,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:.08em}
 .row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;border-top:1px solid rgba(243,239,233,.12);text-align:left;gap:12px}
 .lbl{font-size:13px;color:var(--dim);margin-top:36px}
 .ilist{list-style:none;padding:0;margin:0 0 1em}.ilist li{display:flex;align-items:center;gap:12px;padding:6px 0;color:#cdc7bf}.ilist i{width:10px;height:10px;border-radius:50%;flex:none}
@@ -546,7 +548,8 @@ function drawMeet(){const s=$("#meetR");if(!s)return;const d=+s.value;$("#meet")
 
 /* contenuti aperti */
 const sheet=$("#sheet"),sh=$("#sh");
-const closeBtn=`<button class="close cap" data-close>⟵ &nbsp;torna alle pagine</button>`;
+const closeB=`<button class="close cap" data-close>⟵ &nbsp;torna alle pagine</button>`;
+const closeBtn=`<div class="topbar">${closeB}</div>`;
 const pl=(t,n,k)=>`<button class="pl" data-sk="${k}"><span class="o"></span><span><b>${esc(t)}</b><small>${esc(n)}</small></span></button>`;
 const INTER={
  cena:()=>`<p class="scene" id="scene">«Questo è uno stufato di cervo. L'ho cacciato io. Cotto per ore, a fuoco lento, perché le cose belle vanno fatte con calma.»</p><div class="duo"><a class="sp" data-cena="A" href="https://open.spotify.com/intl-it/track/56gp2gaiMdwoSSojS7D6K4" target="_blank" rel="noopener">prima musica<small>ascolta su Spotify ↗</small></a><a class="sp" data-cena="B" href="https://open.spotify.com/intl-it/track/0YbaomkqaY1s2jPre9Fc1Z" target="_blank" rel="noopener">seconda musica<small>ascolta su Spotify ↗</small></a></div><p class="lbl" style="margin-top:12px">Si apre Spotify: ascolta, poi torna qui e rileggi la scena.</p>`,
@@ -568,7 +571,7 @@ function view(id){
  if(id==="ascolti")return closeBtn+`<div class="cap">metti le cuffie</div><h2>GLI ASCOLTI</h2><p class="lead">Gli esperimenti della lezione, da rifare.</p>`+HUB.map(byId).filter(c=>c.inter).map(c=>`<div class="sec"><span class="cap">${esc(AS_TITLE[c.inter])}</span>${INTER[c.inter]()}</div>`).join('')+`<p class="lbl">Il respiro guidato è accompagnato da un suono sintetizzato.</p>`;
  if(id==="laboratorio")return closeBtn+`<div class="cap">${num(id)}</div><h2>IL LABORATORIO</h2><p class="lead">${esc(HUBDEF.lead)}</p><p class="cap" style="margin:26px 0 12px">tocca un'esperienza per scoprirla</p><div class="hcards">`+HUB.map(k=>{const c=byId(k);return`<button class="hcard" data-view="${k}"><span class="hart">${ART[c.art]()}</span><span class="htx"><span class="cap">${num(k)}${store["d_"+k]?' · fatto':''}</span><b>${esc(HUBT[k])}</b></span><span class="hgo"><i>⟶</i><small>apri</small></span></button>`}).join('')+`</div>`+`<button class="go cap" data-view="${nextOf('laboratorio')}">${esc(byId(nextOf('laboratorio')).tab)} &nbsp;⟶</button>`;
  const c=byId(id),nx=nextOf(id),inHub=HUB.includes(id);
- const head=(inHub?`<button class="close cap" data-view="laboratorio" style="margin-top:-18px">⟵ &nbsp;laboratorio</button>`:'');
+ const head=(inHub?`<button class="close cap" data-view="laboratorio">⟵ &nbsp;laboratorio</button>`:'');
  const body=id==="mappa"
   ?`<p class="lead">${esc(c.lead)}</p><p>${esc(c.lead2)}</p><div class="sec sk" style="margin-top:10px"><span class="cap">la mappa</span><p class="maphow"><span><i class="mh-pill">nome</i>tocca un nome per leggerne la definizione</span><span><i class="mh-drag"><svg viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h28M8 2L3 7l5 5M26 2l5 5-5 5"/></svg></i>trascina un cerchio per allargarlo o stringerlo</span></p><div class="fig1${store.c_map?'':' teach'}">${fig1()}</div>${SLIDERS()}${LEG}</div><div style="height:40px"></div>${c.txt.slice(0,5).map(t=>`<p>${t}</p>`).join('')}<div class="sec sk"><span class="cap">l'incontro · avvicina le due persone</span><div id="meet"></div><input type="range" id="meetR" min="40" max="460" value="300" aria-label="Distanza fra le due persone"><p class="cap" id="meetT" style="text-align:center;margin:6px 0 0"></p></div>${c.txt.slice(5).map(t=>`<p>${t}</p>`).join('')}`
   :`${c.lead?`<p class="lead">${c.lead}</p>`:''}${c.txt.map(rT).join('')}${c.q?`<p class="q">${esc(c.q)}</p>`:''}
@@ -576,7 +579,7 @@ function view(id){
  ${c.sp?`<div class="sec"><span class="cap">ascolta</span><div class="splist">${c.sp.map(([t,id],k)=>`<a class="sprow" href="https://open.spotify.com/intl-it/track/${id}" target="_blank" rel="noopener"><span class="spn">${k+1}</span><span class="spt">${esc(t)}<small>ascolta su Spotify ↗</small></span></a>`).join('')}</div></div><div class="sec"><span class="cap">guarda</span>${c.video?`<a class="vid" href="${esc(c.video)}" target="_blank" rel="noopener"><span class="vplay"></span><span>guarda la scena<small>si apre in una nuova finestra ↗</small></span></a>`:`<div class="vid off"><span class="vplay"></span><span>il video del film<small>disponibile a breve</small></span></div>`}</div>`:''}
  ${c.more?`<details class="more"><summary><span>${esc(c.more.t)}</span><span class="pm"></span></summary><div class="mb">${c.more.p.map(t=>`<p>${t}</p>`).join('')}</div></details>`:''}
  ${c.sc?`<div class="sec sk"><span class="cap">schema</span>${SC[c.sc]()}</div>`:''}`;
- return closeBtn+head+`<div class="cap">${num(id)}</div><h2>${esc(c.big)}</h2>${c.id==="lenti"?`<p class="cap" style="margin:-10px 0 22px;font-size:15px">e le lenti percettive</p>`:''}${c.h2sub?`<p class="cap" style="margin:-10px 0 18px;font-size:15px">${esc(c.h2sub)}</p>`:''}${c.subtitle?`<p style="font-style:italic;color:var(--mute);margin:0 0 18px">${esc(c.subtitle)}</p>`:''}${body}${exBlock(c)}
+ return `<div class="topbar">${closeB}${head}</div>`+`<div class="cap">${num(id)}</div><h2>${esc(c.big)}</h2>${c.id==="lenti"?`<p class="cap" style="margin:-10px 0 22px;font-size:15px">e le lenti percettive</p>`:''}${c.h2sub?`<p class="cap" style="margin:-10px 0 18px;font-size:15px">${esc(c.h2sub)}</p>`:''}${c.subtitle?`<p style="font-style:italic;color:var(--mute);margin:0 0 18px">${esc(c.subtitle)}</p>`:''}${body}${exBlock(c)}
  <button class="go cap" data-view="${nx}">${esc(nx==="taccuino"?"taccuino":byId(nx).tab)} &nbsp;⟶</button>`;
 }
 let audEl=null,audBtn=null;
