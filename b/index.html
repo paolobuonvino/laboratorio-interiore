@@ -64,6 +64,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .end p:last-of-type{color:var(--ink);font-weight:400}
 </style>
 <main class="deck" id="deck" aria-label="Pagine"></main>
+<button class="mbtn" id="mbtn" aria-label="Indice" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+<div class="mscrim" id="mscrim"></div>
+<nav class="menu" id="menu" aria-label="Indice dei capitoli" aria-hidden="true"><div class="cap mhd">indice</div><ul id="mlist"></ul></nav>
 <div class="logo" role="img" aria-label="Progetto Racconti d'ispirazione"><svg viewBox="0 0 108 42" width="76" height="30"><g fill="#e3b552" font-family="Montserrat Alternates,sans-serif" font-size="11" font-weight="500"><text x="0" y="10" textLength="108" lengthAdjust="spacing">PROGETTO</text><text x="0" y="24" textLength="108" lengthAdjust="spacing">RACCONTI</text><text x="0" y="38" textLength="108" lengthAdjust="spacing">D'ISPIRAZIONE</text></g></svg></div>
 
 <style>
@@ -97,6 +100,28 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 <button class="arr" id="next" aria-label="Pagina successiva"><svg viewBox="0 0 14 26" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m1 1 12 12L1 25"/></svg></button>
 
 <style>
+/* INDICE: sempre presente in alto a sinistra, si apre a tendina */
+.mbtn{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:14px;z-index:14;width:48px;height:48px;display:grid;align-content:center;justify-items:center;gap:6px;border-radius:50%;background:rgba(5,5,5,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mbtn i{display:block;width:22px;height:1.5px;background:var(--ink);transition:transform .35s,opacity .25s}
+.mbtn[aria-expanded=true] i:nth-child(1){transform:translateY(7.5px) rotate(45deg)}.mbtn[aria-expanded=true] i:nth-child(2){opacity:0}.mbtn[aria-expanded=true] i:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+.mscrim{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.mscrim.on{opacity:1;visibility:visible}
+.menu{position:fixed;top:0;left:0;bottom:0;z-index:13;width:min(86vw,380px);background:#0b0a09;border-right:1px solid rgba(243,239,233,.1);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 78px) 0 calc(env(safe-area-inset-bottom) + 40px);transform:translateX(-102%);transition:transform .4s cubic-bezier(.2,.7,.2,1);visibility:hidden}
+.menu.on{transform:none;visibility:visible}
+.mhd{padding:0 28px 14px}
+.menu ul{list-style:none;margin:0;padding:0}
+.menu li{border-top:1px solid rgba(243,239,233,.07)}
+.mrow{display:flex;align-items:center}
+.mi{flex:1;display:flex;align-items:baseline;gap:14px;min-height:50px;padding:10px 12px 10px 28px;text-align:left;font-family:"Montserrat Alternates",sans-serif;font-weight:300;font-size:16px;letter-spacing:.04em;color:#ddd6cd}
+.mi .n{flex:none;width:22px;font-size:11px;color:var(--mute);letter-spacing:.1em}
+.mi[aria-current=true]{color:var(--warm)}
+.mx{flex:none;width:56px;height:50px;display:grid;place-items:center;color:var(--ink)}
+.mx svg{width:16px;height:16px;transition:transform .3s}.mx[aria-expanded=true] svg{transform:rotate(180deg)}
+.msub{overflow:hidden;max-height:0;transition:max-height .4s ease}
+.msub.on{max-height:520px}
+.msub .mi{font-family:Inter,sans-serif;font-size:14.5px;letter-spacing:0;min-height:44px;padding-left:64px;color:#bfb8ae}
+.msub .mi::before{content:"";flex:none;width:8px;height:1px;background:var(--warm);transform:translateY(-4px)}
+.topbar{padding-left:76px!important}
 .sheet{position:fixed;inset:0;z-index:10;background:#050505;overflow-y:auto;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .35s,visibility .35s;padding:calc(env(safe-area-inset-top) + 18px) 28px calc(env(safe-area-inset-bottom) + 60px)}
 .sheet.on{opacity:1;visibility:visible;transform:none}
 .sheet::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 35% at 20% 8%,rgba(200,154,99,.12),transparent 70%)}
@@ -676,6 +701,28 @@ document.addEventListener("keydown",e=>{
  if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1);
 });
 sheet.addEventListener("scroll",()=>{if(coK==="up"&&sheet.scrollTop>60)coachDone("up")},{passive:true});
+/* ---- indice ---- */
+{
+ const menu=$("#menu"),mbtn=$("#mbtn"),scr=$("#mscrim"),ml=$("#mlist");
+ const cap=t=>t.charAt(0)+t.slice(1).toLowerCase();
+ const NAME=i=>{const p=PAGES[i];if(p.rest)return null;if(p.open){const c=byId(p.open);if(c&&c.big)return cap(c.big)}return {copertina:"Copertina",invito:"Un invito",taccuino:"Il taccuino",ascolti:"Gli ascolti",augurio:"Un augurio"}[p.tab]||cap(p.tab)};
+ const chev=`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 6l5 5 5-5"/></svg>`;
+ let n=0;
+ ml.innerHTML=PAGES.map((p,i)=>{const t=NAME(i);if(!t)return'';const num=p.open&&TOP.includes(p.open)?String(++n).padStart(2,"0"):'';
+  if(p.open==="laboratorio")return`<li><div class="mrow"><button class="mi" data-mgo="${i}"><span class="n">${num}</span><span>${esc(t)}</span></button><button class="mx" data-msub aria-expanded="false" aria-label="Mostra le esperienze del laboratorio">${chev}</button></div><div class="msub" id="msub">${HUB.map(h=>`<button class="mi" data-mview="${h}">${esc(HUBT[h]||h)}</button>`).join('')}</div></li>`;
+  return`<li><button class="mi" data-mgo="${i}"><span class="n">${num}</span><span>${esc(t)}</span></button></li>`}).join('');
+ const setOpen=on=>{menu.classList.toggle("on",on);scr.classList.toggle("on",on);mbtn.setAttribute("aria-expanded",on);menu.setAttribute("aria-hidden",!on);
+  if(on){ml.querySelectorAll("[data-mgo]").forEach(b=>b.setAttribute("aria-current",+b.dataset.mgo===cur));const lab=PAGES[cur]&&PAGES[cur].open==="laboratorio";if(lab)subOpen(true)}};
+ const subOpen=on=>{const b=ml.querySelector("[data-msub]");if(!b)return;b.setAttribute("aria-expanded",on);$("#msub").classList.toggle("on",on)};
+ mbtn.addEventListener("click",()=>setOpen(!menu.classList.contains("on")));
+ scr.addEventListener("click",()=>setOpen(false));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.classList.contains("on")){e.stopPropagation();setOpen(false)}},true);
+ ml.addEventListener("click",e=>{
+  const sb=e.target.closest("[data-msub]");if(sb){subOpen(sb.getAttribute("aria-expanded")!=="true");return}
+  const g=e.target.closest("[data-mgo]");if(g){setOpen(false);if(sheet.classList.contains("on"))closeV();deck.style.scrollBehavior="auto";go(+g.dataset.mgo);requestAnimationFrame(()=>deck.style.scrollBehavior="");return}
+  const v=e.target.closest("[data-mview]");if(v){setOpen(false);openV(v.dataset.mview)}
+ });
+}
 upd();
 }
 </script>
